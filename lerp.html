@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>LERP Experiment</title>
+    <style>
+        body { margin: 0; background: #0a0a0c; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        canvas { filter: drop-shadow(0 0 10px rgba(0, 150, 255, 0.3)); }
+    </style>
+</head>
+<body>
+    <canvas id="lerpCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('lerpCanvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // Points for a curved path (A = Start, C = Control, B = End)
+        const A = { x: 100, y: canvas.height - 100 };
+        const B = { x: canvas.width - 100, y: 100 };
+        const C = { x: canvas.width * 0.8, y: canvas.height * 0.8 }; // Control point for curve
+
+        function lerp(a, b, t) {
+            return a + (b - a) * t;
+        }
+
+        function draw() {
+            // Semi-transparent clear creates a "ghosting" trail effect
+            ctx.fillStyle = 'rgba(10, 10, 12, 0.15)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw the curved trail
+            for (let t = 0; t <= 1; t += 0.02) {
+                // Nested LERP (Quadratic Bezier formula)
+                const x1 = lerp(A.x, C.x, t);
+                const y1 = lerp(A.y, C.y, t);
+                const x2 = lerp(C.x, B.x, t);
+                const y2 = lerp(C.y, B.y, t);
+                
+                const finalX = lerp(x1, x2, t);
+                const finalY = lerp(y1, y2, t);
+                
+                ctx.beginPath();
+                ctx.arc(finalX, finalY, 2, 0, Math.PI * 2);
+                ctx.fillStyle = `hsl(${t * 200 + 160}, 100%, 50%)`; // Colors shift from Blue to Cyan
+                ctx.fill();
+            }
+
+            // Animated "Pulse" Point
+            const time = (Math.sin(Date.now() * 0.001) + 1) / 2;
+            const px1 = lerp(A.x, C.x, time);
+            const py1 = lerp(A.y, C.y, time);
+            const px2 = lerp(C.x, B.x, time);
+            const py2 = lerp(C.y, B.y, time);
+            
+            const headX = lerp(px1, px2, time);
+            const headY = lerp(py1, py2, time);
+
+            // Draw a glowing ring instead of a solid dot
+            ctx.beginPath();
+            ctx.arc(headX, headY, 15 + Math.sin(Date.now() * 0.01) * 5, 0, Math.PI * 2);
+            ctx.strokeStyle = "white";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            requestAnimationFrame(draw);
+        }
+
+        draw();
+    </script>
+</body>
+</html>
